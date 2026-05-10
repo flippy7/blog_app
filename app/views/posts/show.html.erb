@@ -1,0 +1,22 @@
+<%# app/views/posts/show.html.erb %>
+<% content_for :title, @post.title %>
+
+<div class="post-header">
+  <h1><%= @post.title %></h1>
+  <p class="subtitle">
+    Опубліковано: <%= @post.created_at.strftime("%d.%m.%Y о %H:%M") %>
+    <% if @post.updated_at != @post.created_at %>
+      · Оновлено: <%= @post.updated_at.strftime("%d.%m.%Y о %H:%M") %>
+    <% end %>
+  </p>
+</div>
+
+<div class="post-body"><%= @post.body %></div>
+
+<div class="post-actions">
+  <%= link_to "← Всі пости", posts_path, class: "btn btn-secondary" %>
+  <%= link_to "✏️ Редагувати", edit_post_path(@post), class: "btn btn-primary" %>
+  <%= button_to "🗑️ Видалити", @post, method: :delete,
+      data: { turbo_confirm: "Ти впевнений? Це незворотньо." },
+      class: "btn btn-danger" %>
+</div>

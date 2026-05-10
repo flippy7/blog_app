@@ -1,0 +1,7 @@
+<%# app/views/posts/new.html.erb %>
+<% content_for :title, "Новий пост" %>
+
+<h1 class="page-title">Новий пост</h1>
+<p class="subtitle">Напиши та опублікуй</p>
+
+<%= render "form", post: @post %>

@@ -1,0 +1,7 @@
+<%# app/views/posts/edit.html.erb %>
+<% content_for :title, "Редагування: #{@post.title}" %>
+
+<h1 class="page-title">Редагування</h1>
+<p class="subtitle">«<%= @post.title %>»</p>
+
+<%= render "form", post: @post %>

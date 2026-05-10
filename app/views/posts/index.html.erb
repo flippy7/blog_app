@@ -1,0 +1,32 @@
+<%# app/views/posts/index.html.erb %>
+<% content_for :title, "Всі пости" %>
+
+<h1 class="page-title">Блог</h1>
+<p class="subtitle">Всього постів: <%= @posts.count %></p>
+
+<% if @posts.empty? %>
+  <div class="empty">
+    Поки що немає жодного посту.<br>
+    <%= link_to "Напиши перший!", new_post_path %>
+  </div>
+<% else %>
+  <div class="posts-list">
+    <% @posts.each do |post| %>
+      <article class="post-card">
+        <%= link_to post.title, post, class: "post-card__title" %>
+        <p class="post-card__excerpt"><%= post.excerpt %></p>
+        <span class="post-card__meta">
+          <%= post.created_at.strftime("%d.%m.%Y · %H:%M") %>
+        </span>
+        <div class="post-card__actions">
+          <%= link_to "Читати", post, class: "btn btn-primary" %>
+          <%= link_to "Ред.", edit_post_path(post), class: "btn btn-secondary" %>
+          <%= button_to "Видалити", post, method: :delete,
+              data: { turbo_confirm: "Видалити цей пост?" },
+              class: "btn btn-danger",
+              form: { style: "display:inline" } %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+<% end %>
