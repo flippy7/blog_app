@@ -1,32 +1,343 @@
 <%# app/views/posts/index.html.erb %>
-<% content_for :title, "Всі пости" %>
+<% content_for :title, "Головна" %>
 
-<h1 class="page-title">Блог</h1>
-<p class="subtitle">Всього постів: <%= @posts.count %></p>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap');
 
-<% if @posts.empty? %>
-  <div class="empty">
-    Поки що немає жодного посту.<br>
-    <%= link_to "Напиши перший!", new_post_path %>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0e0c0a;
+    color: #f0ebe2;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .site-header {
+    border-bottom: 1px solid #2a2520;
+    padding: 0 40px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: #0e0c0a;
+    z-index: 100;
+  }
+
+  .site-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: #f0ebe2;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .site-logo span { color: #c8975a; }
+
+  .btn-new-post {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 7px 16px;
+    border: 1px solid #c8975a;
+    color: #c8975a;
+    border-radius: 4px;
+    background: transparent;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-new-post:hover { background: #c8975a; color: #0e0c0a; }
+
+  /* ── Flash ── */
+  .flash-notice {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    padding: 10px 40px;
+    background: #0f1e0e;
+    color: #6aaa5a;
+    border-bottom: 1px solid #1a3018;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Hero ── */
+  .blog-hero {
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid #1e1b17;
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    align-items: end;
+    gap: 24px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #c8975a;
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3.2rem;
+    line-height: 1.1;
+    color: #f0ebe2;
+    letter-spacing: -0.02em;
+  }
+  .hero-title em { font-style: italic; color: #a08060; }
+
+  .hero-stat { text-align: right; }
+  .hero-stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3.5rem;
+    color: #2a2520;
+    line-height: 1;
+    display: block;
+  }
+  .hero-stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #5a5248;
+  }
+
+  /* ── Posts section ── */
+  .posts-section { padding: 0 40px 60px; }
+
+  .section-divider {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #3a3530;
+    padding: 20px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #1e1b17;
+  }
+
+  /* ── Grid ── */
+  .posts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-left: 1px solid #1e1b17;
+    margin-top: 40px;
+  }
+
+  /* ── Card base ── */
+  .post-card {
+    padding: 28px;
+    border-right: 1px solid #1e1b17;
+    border-bottom: 1px solid #1e1b17;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.2s;
+  }
+  .post-card:hover { background: #131008; }
+
+  /* ── Featured (first) card ── */
+  .post-card--featured {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    padding: 36px 28px;
+  }
+
+  .post-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: #3a3530;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .post-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: #f0ebe2;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    display: block;
+    margin-bottom: 12px;
+    transition: color 0.15s;
+  }
+  .post-title:hover { color: #c8975a; }
+  .post-card--featured .post-title { font-size: 1.9rem; line-height: 1.2; }
+
+  .post-excerpt {
+    font-size: 0.82rem;
+    color: #6a6258;
+    line-height: 1.65;
+    flex: 1;
+    margin-bottom: 24px;
+  }
+
+  .post-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .post-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: #3a3530;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .post-actions { display: flex; gap: 6px; }
+
+  .action-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    display: inline-block;
+  }
+  .action-read { border-color: #2a2520; color: #6a6258; background: transparent; }
+  .action-read:hover { border-color: #f0ebe2; color: #f0ebe2; }
+  .action-edit { color: #5a6a4a; border-color: #1e2e18; background: transparent; }
+  .action-edit:hover { background: #1e2e18; }
+  .action-del {
+    color: #6a3a3a;
+    border-color: #2e1818;
+    background: transparent;
+    border: 1px solid #2e1818;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .action-del:hover { background: #2e1818; }
+
+  .featured-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid #c8975a;
+    color: #c8975a;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    grid-column: 1 / -1;
+    padding: 80px 28px;
+    text-align: center;
+    border-right: 1px solid #1e1b17;
+    border-bottom: 1px solid #1e1b17;
+  }
+  .empty-state p {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: #3a3530;
+    margin-bottom: 20px;
+  }
+</style>
+
+<%# Header вже є в layouts/application.html.erb, цей CSS вставляємо через content_for :head якщо потрібно,
+    або одразу в layouts. Нижче — лише контент сторінки. %>
+
+<div class="blog-hero">
+  <div>
+    <p class="hero-eyebrow">Персональний блог</p>
+    <h1 class="hero-title">Думки,<br><em>нотатки</em><br>та записи</h1>
   </div>
-<% else %>
-  <div class="posts-list">
-    <% @posts.each do |post| %>
-      <article class="post-card">
-        <%= link_to post.title, post, class: "post-card__title" %>
-        <p class="post-card__excerpt"><%= post.excerpt %></p>
-        <span class="post-card__meta">
-          <%= post.created_at.strftime("%d.%m.%Y · %H:%M") %>
-        </span>
-        <div class="post-card__actions">
-          <%= link_to "Читати", post, class: "btn btn-primary" %>
-          <%= link_to "Ред.", edit_post_path(post), class: "btn btn-secondary" %>
-          <%= button_to "Видалити", post, method: :delete,
-              data: { turbo_confirm: "Видалити цей пост?" },
-              class: "btn btn-danger",
-              form: { style: "display:inline" } %>
-        </div>
-      </article>
+  <div class="hero-stat">
+    <span class="hero-stat-num"><%= "%02d" % @posts.count %></span>
+    <span class="hero-stat-label">Всього постів</span>
+  </div>
+</div>
+
+<div class="posts-section">
+  <div class="section-divider">Всі записи</div>
+
+  <div class="posts-grid">
+    <% if @posts.empty? %>
+      <div class="empty-state">
+        <p>Поки що немає жодного запису...</p>
+        <%= link_to "+ Написати перший пост", new_post_path, class: "btn-new-post" %>
+      </div>
+    <% else %>
+      <% @posts.each_with_index do |post, i| %>
+        <% if i == 0 %>
+          <%# Перший пост — великий featured %>
+          <article class="post-card post-card--featured">
+            <div>
+              <span class="post-num">// <%= "%03d" % (i + 1) %></span>
+              <%= link_to post.title, post, class: "post-title" %>
+            </div>
+            <div style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <span class="featured-badge">Нещодавній</span>
+                <p class="post-excerpt"><%= post.excerpt(200) %></p>
+              </div>
+              <div class="post-footer">
+                <span class="post-date"><%= post.created_at.strftime("%d.%m.%Y") %></span>
+                <div class="post-actions">
+                  <%= link_to "Читати", post, class: "action-btn action-read" %>
+                  <%= link_to "Ред.", edit_post_path(post), class: "action-btn action-edit" %>
+                  <%= button_to "Видалити", post, method: :delete,
+                      data: { turbo_confirm: "Видалити цей пост?" },
+                      class: "action-del",
+                      form: { style: "display:inline" } %>
+                </div>
+              </div>
+            </div>
+          </article>
+        <% else %>
+          <%# Решта постів — маленькі картки %>
+          <article class="post-card">
+            <span class="post-num">// <%= "%03d" % (i + 1) %></span>
+            <%= link_to post.title, post, class: "post-title" %>
+            <p class="post-excerpt"><%= post.excerpt(120) %></p>
+            <div class="post-footer">
+              <span class="post-date"><%= post.created_at.strftime("%d.%m.%Y") %></span>
+              <div class="post-actions">
+                <%= link_to "Читати", post, class: "action-btn action-read" %>
+                <%= link_to "Ред.", edit_post_path(post), class: "action-btn action-edit" %>
+                <%= button_to "Видалити", post, method: :delete,
+                    data: { turbo_confirm: "Видалити цей пост?" },
+                    class: "action-del",
+                    form: { style: "display:inline" } %>
+              </div>
+            </div>
+          </article>
+        <% end %>
+      <% end %>
     <% end %>
   </div>
-<% end %>
+</div>
