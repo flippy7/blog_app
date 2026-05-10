@@ -1,7 +1,44 @@
 <%# app/views/posts/edit.html.erb %>
 <% content_for :title, "Редагування: #{@post.title}" %>
 
-<h1 class="page-title">Редагування</h1>
-<p class="subtitle">«<%= @post.title %>»</p>
+<style>
+  .page-breadcrumb {
+    padding: 20px 40px;
+    border-bottom: 1px solid #1e1b17;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .breadcrumb-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #3a3530;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .breadcrumb-link:hover { color: #c8975a; }
+  .breadcrumb-sep {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: #2a2520;
+  }
+  .breadcrumb-current {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #c8975a;
+  }
+</style>
+
+<div class="page-breadcrumb">
+  <%= link_to "Блог", posts_path, class: "breadcrumb-link" %>
+  <span class="breadcrumb-sep">/</span>
+  <%= link_to truncate(@post.title, length: 30), @post, class: "breadcrumb-link" %>
+  <span class="breadcrumb-sep">/</span>
+  <span class="breadcrumb-current">Редагування</span>
+</div>
 
 <%= render "form", post: @post %>

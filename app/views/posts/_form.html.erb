@@ -1,29 +1,254 @@
 <%# app/views/posts/_form.html.erb %>
 
+<style>
+  .form-wrap {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 420px;
+  }
+
+  .form-sidebar {
+    padding: 36px 28px;
+    border-right: 1px solid #1e1b17;
+  }
+
+  .form-sidebar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #c8975a;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .form-sidebar-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.65rem;
+    line-height: 1.2;
+    color: #f0ebe2;
+    letter-spacing: -0.01em;
+  }
+  .form-sidebar-title em { font-style: italic; color: #3a3530; }
+
+  .form-sidebar-rules {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid #1e1b17;
+  }
+  .form-sidebar-rule {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.52rem;
+    color: #3a3530;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.9;
+  }
+
+  .form-main {
+    padding: 36px 40px;
+  }
+
+  .field-group {
+    margin-bottom: 22px;
+  }
+
+  .field-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #5a5248;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .field-input,
+  .field-textarea {
+    width: 100%;
+    background: #131008;
+    border: 1px solid #2a2520;
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: #f0ebe2;
+    outline: none;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+  }
+  .field-input:focus,
+  .field-textarea:focus { border-color: #c8975a; }
+  .field-input::placeholder,
+  .field-textarea::placeholder { color: #3a3530; }
+
+  .field-textarea {
+    min-height: 200px;
+    resize: vertical;
+    line-height: 1.7;
+  }
+
+  .field_with_errors .field-input,
+  .field_with_errors .field-textarea { border-color: #6a3a3a; }
+
+  .errors-box {
+    background: #1a0808;
+    border: 1px solid #3a1818;
+    border-radius: 3px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+  }
+  .errors-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #aa5a5a;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .errors-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .errors-list li {
+    font-size: 0.82rem;
+    color: #8a4a4a;
+    line-height: 1.6;
+    padding-left: 12px;
+    position: relative;
+  }
+  .errors-list li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: #5a2a2a;
+  }
+
+  .form-footer {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #1e1b17;
+  }
+
+  .btn-submit {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 9px 22px;
+    background: #c8975a;
+    color: #0e0c0a;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-submit:hover { background: #d4a86a; }
+
+  .btn-cancel {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 9px 16px;
+    border: 1px solid #2a2520;
+    color: #6a6258;
+    border-radius: 3px;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+    display: inline-block;
+  }
+  .btn-cancel:hover { border-color: #3a3530; color: #f0ebe2; }
+
+  .btn-delete-aside {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 9px 16px;
+    border: 1px solid #2e1818;
+    color: #6a3a3a;
+    border-radius: 3px;
+    cursor: pointer;
+    background: transparent;
+    transition: background 0.15s, color 0.15s;
+    margin-left: auto;
+  }
+  .btn-delete-aside:hover { background: #2e1818; color: #aa6a6a; }
+</style>
+
 <% if post.errors.any? %>
-  <div class="error-list">
-    <strong>Виправ помилки (<%= post.errors.count %>):</strong>
-    <ul>
-      <% post.errors.full_messages.each do |msg| %>
-        <li><%= msg %></li>
+  <div class="form-main" style="padding-bottom:0;">
+    <div class="errors-box">
+      <span class="errors-title">Виправ помилки · <%= post.errors.count %></span>
+      <ul class="errors-list">
+        <% post.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<% end %>
+
+<div class="form-wrap">
+  <div class="form-sidebar">
+    <span class="form-sidebar-label">
+      <%= post.new_record? ? "Новий запис" : "Редагування" %>
+    </span>
+    <p class="form-sidebar-title">
+      <% if post.new_record? %>
+        Напишіть<br><em>свою<br>думку</em>
+      <% else %>
+        «<em><%= truncate(post.title, length: 40) %></em>»
       <% end %>
-    </ul>
-  </div>
-<% end %>
-
-<%= form_with model: post do |f| %>
-  <div class="form-group">
-    <%= f.label :title, "Заголовок" %>
-    <%= f.text_field :title, placeholder: "Введи заголовок посту...", autofocus: true %>
-  </div>
-
-  <div class="form-group">
-    <%= f.label :body, "Текст посту" %>
-    <%= f.text_area :body, placeholder: "Про що хочеш написати?" %>
+    </p>
+    <div class="form-sidebar-rules">
+      <p class="form-sidebar-rule">Заголовок<br>від 3 до 100 символів</p>
+      <br>
+      <p class="form-sidebar-rule">Текст<br>мінімум 10 символів</p>
+      <% unless post.new_record? %>
+        <br>
+        <p class="form-sidebar-rule">Створено<br><%= post.created_at.strftime("%d.%m.%Y") %></p>
+      <% end %>
+    </div>
   </div>
 
-  <div class="form-submit">
-    <%= f.submit post.new_record? ? "Опублікувати" : "Зберегти зміни", class: "btn btn-primary" %>
-    <%= link_to "Скасувати", post.new_record? ? posts_path : post, class: "btn btn-secondary" %>
+  <div class="form-main">
+    <%= form_with model: post do |f| %>
+      <div class="field-group">
+        <%= f.label :title, "Заголовок", class: "field-label" %>
+        <%= f.text_field :title,
+            placeholder: "Введіть заголовок посту...",
+            class: "field-input",
+            autofocus: true %>
+      </div>
+
+      <div class="field-group">
+        <%= f.label :body, "Текст посту", class: "field-label" %>
+        <%= f.text_area :body,
+            placeholder: "Про що хочеш написати?",
+            class: "field-textarea" %>
+      </div>
+
+      <div class="form-footer">
+        <%= f.submit post.new_record? ? "Опублікувати" : "Зберегти зміни",
+            class: "btn-submit" %>
+        <%= link_to "Скасувати",
+            post.new_record? ? posts_path : post,
+            class: "btn-cancel" %>
+        <% unless post.new_record? %>
+          <%= button_to "Видалити пост", post,
+              method: :delete,
+              data: { turbo_confirm: "Видалити? Це незворотньо." },
+              class: "btn-delete-aside",
+              form: { style: "margin-left: auto;" } %>
+        <% end %>
+      </div>
+    <% end %>
   </div>
-<% end %>
+</div>

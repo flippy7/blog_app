@@ -1,22 +1,99 @@
 <%# app/views/posts/show.html.erb %>
 <% content_for :title, @post.title %>
 
-<div class="post-header">
-  <h1><%= @post.title %></h1>
-  <p class="subtitle">
-    Опубліковано: <%= @post.created_at.strftime("%d.%m.%Y о %H:%M") %>
-    <% if @post.updated_at != @post.created_at %>
-      · Оновлено: <%= @post.updated_at.strftime("%d.%m.%Y о %H:%M") %>
-    <% end %>
-  </p>
+<style>
+  .show-header {
+    padding: 40px 40px 28px;
+    border-bottom: 1px solid #1e1b17;
+  }
+
+  .show-meta-top {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: #3a3530;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 20px;
+  }
+
+  .show-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.6rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #f0ebe2;
+    margin-bottom: 12px;
+  }
+  .show-title em { font-style: italic; color: #a08060; }
+
+  .show-updated {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: #3a3530;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .show-body {
+    padding: 36px 40px;
+    border-bottom: 1px solid #1e1b17;
+    font-size: 1rem;
+    line-height: 1.9;
+    color: #a09888;
+    white-space: pre-wrap;
+    max-width: 720px;
+  }
+
+  .show-actions {
+    padding: 24px 40px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .act {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 7px 16px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    display: inline-block;
+    background: transparent;
+  }
+  .act-back  { border-color: #1e1b17; color: #5a5248; }
+  .act-back:hover { border-color: #3a3530; color: #f0ebe2; }
+  .act-edit  { border-color: #1e2e18; color: #5a6a4a; }
+  .act-edit:hover { background: #1e2e18; color: #8aaa7a; }
+  .act-del   { border-color: #2e1818; color: #6a3a3a; margin-left: auto; }
+  .act-del:hover { background: #2e1818; color: #aa6a6a; }
+</style>
+
+<div class="show-header">
+  <div class="show-meta-top">
+    <span>// <%= @post.created_at.strftime("%d.%m.%Y") %></span>
+    <span><%=  @post.body.split.length %> слів</span>
+  </div>
+  <h1 class="show-title"><%= @post.title %></h1>
+  <% if @post.updated_at.to_i != @post.created_at.to_i %>
+    <span class="show-updated">Оновлено: <%= @post.updated_at.strftime("%d.%m.%Y о %H:%M") %></span>
+  <% end %>
 </div>
 
-<div class="post-body"><%= @post.body %></div>
+<div class="show-body"><%= @post.body %></div>
 
-<div class="post-actions">
-  <%= link_to "← Всі пости", posts_path, class: "btn btn-secondary" %>
-  <%= link_to "✏️ Редагувати", edit_post_path(@post), class: "btn btn-primary" %>
-  <%= button_to "🗑️ Видалити", @post, method: :delete,
-      data: { turbo_confirm: "Ти впевнений? Це незворотньо." },
-      class: "btn btn-danger" %>
+<div class="show-actions">
+  <%= link_to "← Назад", posts_path, class: "act act-back" %>
+  <%= link_to "✏ Редагувати", edit_post_path(@post), class: "act act-edit" %>
+  <%= button_to "Видалити", @post,
+      method: :delete,
+      data: { turbo_confirm: "Видалити цей пост? Це незворотньо." },
+      class: "act act-del",
+      form: { style: "margin-left: auto;" } %>
 </div>
